@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  # -----------------------------
+  # Sail Cluster A
+  # -----------------------------
+  sail-cluster-a:
+    image: sail:latest
+    # Or build directly:
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile.sail
+    container_name: sail-cluster-a
+    command: ["spark", "server", "--ip", "0.0.0.0", "--port", "50051"]
+    environment:
+      # Sail config via env vars:
+      # mode=local (single process). For Kubernetes, this would be "kubernetes-cluster".
+      - SAIL_MODE=local
+      # Example cluster tuning (used when in cluster mode; harmless in local):
+      - SAIL_CLUSTER__WORKER_TASK_SLOTS=16
+      # Logging
+      - RUST_LOG=info
+    ports:
+      - "50051:50051"
+    volumes:
+      # Each cluster gets its own isolated data dir
+      - ./data/cluster-a:/data
+    networks:
+      - lakesail_net
+
+networks:
+  lakesail_net:
+    driver: bridge
